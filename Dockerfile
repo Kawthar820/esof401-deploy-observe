@@ -10,4 +10,4 @@ RUN pip install --no-cache-dir -r app/requirements.txt
 COPY app/ app/
 EXPOSE 5000
 # Run with a production server (gunicorn), not the Flask dev server
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "app.main:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--worker-class", "gthread", "--workers", "1", "--threads", "4", "--timeout", "60", "app.main:app"]
