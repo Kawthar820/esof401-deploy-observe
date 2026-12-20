@@ -1,0 +1,12 @@
+digraph G {
+  rankdir=LR; node [shape=box, style="rounded,filled", fontname="Arial", fillcolor="#EAF2FB"]; 
+  dev [label="Developer\n(git push)", fillcolor="#FFF3D6"];
+  gh [label="GitHub repo"]; 
+  subgraph cluster_ci { label="GitHub Actions"; fontname="Arial"; build [label="build"]; test [label="test"]; pkg [label="package\n(docker build)"]; build->test->pkg; }
+  ghcr [label="GHCR\n(image registry)"];
+  subgraph cluster_dc { label="docker compose (local)"; fontname="Arial"; app [label="Notes app\nFlask :5000\n/health /metrics", fillcolor="#DDF3DD"]; prom [label="Prometheus\n:9090"]; promtail [label="Promtail"]; loki [label="Loki\n:3100"]; graf [label="Grafana\n:3000\n(dashboards)"]; }
+  dev->gh [label="code"]; gh->build; pkg->ghcr [label="image"];
+  prom->app [label="scrape /metrics\nevery 5s"]; app->promtail [label="JSON log file", style=dashed]; promtail->loki [label="push logs"];
+  graf->prom [label="PromQL"]; graf->loki [label="LogQL"];
+  user [label="User / traffic.sh", fillcolor="#FFF3D6"]; user->app [label="HTTP"];
+}

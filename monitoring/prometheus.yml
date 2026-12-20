@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s          # how often to scrape
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+scrape_configs:
+  - job_name: notes-app
+    metrics_path: /metrics     # endpoint exposed by the app
+    static_configs:
+      - targets: ["app:5000"]  # service name from docker-compose
